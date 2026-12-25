@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patternwallpaper_core/patternwallpaper_core.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/app_info.dart';
 import '../../core/l10n.dart';
@@ -137,35 +138,31 @@ class _HomePageState extends ConsumerState<HomePage> {
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: recent.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Center(
-                  child: Text(
-                    context.t(
-                      'Saved work could not be read.',
-                      '저장한 작업을 읽지 못했습니다.',
-                    ),
-                  ),
-                ),
-                data: (items) => items.isEmpty ? _empty() : _grid(items),
-              ),
+        child: recent.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(
+            child: Text(
+              context.t('Saved work could not be read.', '저장한 작업을 읽지 못했습니다.'),
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
-                  label: Text(context.t('New pattern', '새 패턴')),
-                  onPressed: _new,
-                ),
-              ),
-            ),
-          ],
+          ),
+          data: (items) => items.isEmpty ? _empty() : _grid(items),
         ),
+      ),
+      bottomNavigationBar: ActionDock(
+        action: ActionDot(
+          icon: Icons.add_photo_alternate_outlined,
+          tooltip: context.t('Pick photos', '사진 고르기'),
+          onPressed: _new,
+        ),
+        title: context.t('New pattern', '새 패턴'),
+        onTap: _new,
+        trailing: (recent.value?.isEmpty ?? true)
+            ? null
+            : IconButton(
+                tooltip: context.t('Continue last work', '마지막 작업 이어 하기'),
+                icon: const Icon(Icons.history),
+                onPressed: () => _open(recent.value!.first.id),
+              ),
       ),
     );
   }
@@ -200,14 +197,14 @@ class _HomePageState extends ConsumerState<HomePage> {
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 180,
             childAspectRatio: 0.6,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
+            crossAxisSpacing: SlGap.s,
+            mainAxisSpacing: SlGap.s,
           ),
           itemCount: items.length,
           itemBuilder: (context, i) {
             final item = items[i];
             final thumbnail = item.thumbnail;
-            return Card.outlined(
+            return Card(
               clipBehavior: Clip.antiAlias,
               child: Stack(
                 fit: StackFit.expand,

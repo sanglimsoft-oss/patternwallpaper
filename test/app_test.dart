@@ -157,7 +157,7 @@ void main() {
       await _tap(tester, find.text(t('Background', '배경')));
       await _tap(tester, find.text(t('Gradient', '그라디언트')));
 
-      await _tap(tester, find.widgetWithText(FilledButton, t('Save', '저장')));
+      await _tap(tester, find.byTooltip(t('Save', '저장')));
       await _tap(tester, find.text(t('Screen size', '화면 크기')));
       await _until(tester, find.text(t('Saved', '저장 완료')));
       expect(exporter.saved, hasLength(1));

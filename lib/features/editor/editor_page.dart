@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patternwallpaper_core/patternwallpaper_core.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/l10n.dart';
 import '../../core/services.dart';
@@ -196,20 +197,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
         navigator.pop();
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(context.t('Pattern', '패턴')),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilledButton(
-                onPressed: state == null || _saving || state.images.isEmpty
-                    ? null
-                    : () => _save(state),
-                child: Text(context.t('Save', '저장')),
-              ),
-            ),
-          ],
-        ),
+        appBar: AppBar(title: Text(context.t('Pattern', '패턴'))),
         body: SafeArea(
           child: state == null
               ? Center(
@@ -226,15 +214,43 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                   children: [
                     _body(state),
                     if (_saving)
-                      const Positioned.fill(
+                      Positioned.fill(
                         child: ColoredBox(
-                          color: Color(0x88000000),
-                          child: Center(child: CircularProgressIndicator()),
+                          color: Theme.of(context).colorScheme.scrim
+                              .withValues(alpha: 0.5),
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
                         ),
                       ),
                   ],
                 ),
         ),
+        bottomNavigationBar: _dock(state),
+      ),
+    );
+  }
+
+  Widget _dock(EditorState? state) {
+    final save = state == null || _saving || state.images.isEmpty
+        ? null
+        : () => _save(state);
+    final canvas = state?.project.canvas;
+    return ActionDock(
+      action: ActionDot(
+        icon: Icons.save_alt,
+        tooltip: context.t('Save', '저장'),
+        onPressed: save,
+      ),
+      title: context.t('Save', '저장'),
+      caption: canvas == null
+          ? null
+          : '${canvas.width.round()} × ${canvas.height.round()}',
+      onTap: save,
+      trailing: IconButton(
+        tooltip: context.t('Add photos', '사진 추가'),
+        icon: const Icon(Icons.add_photo_alternate_outlined),
+        onPressed: state == null || _saving ? null : _add,
       ),
     );
   }
@@ -290,9 +306,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                         margin: const EdgeInsets.all(4),
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outlineVariant,
-                          ),
+                          color: Theme.of(context).colorScheme.surfaceContainer,
+                          borderRadius: slCorners,
                         ),
                         child:
                             state.images.containsKey(project.pieces[i].source)
@@ -303,11 +318,6 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                       ),
                     ),
                   ),
-                IconButton.outlined(
-                  tooltip: context.t('Add photos', '사진 추가'),
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
-                  onPressed: _add,
-                ),
               ],
             ),
           ),
