@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_info.dart';
+import '../../core/l10n.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final korean = Localizations.localeOf(context).languageCode == 'ko';
-    String t(String en, String ko) => korean ? ko : en;
+    final t = context.t;
     final name = t(AppInfo.nameEn, AppInfo.nameKo);
     return Scaffold(
       appBar: AppBar(title: Text(t('Settings', '설정'))),

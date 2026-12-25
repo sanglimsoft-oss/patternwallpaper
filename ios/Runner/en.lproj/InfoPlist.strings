@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Pattern Wallpaper";
+NSPhotoLibraryAddUsageDescription = "Used to save the wallpaper you made to your photos.";
+NSPhotoLibraryUsageDescription = "Used only to open the photos you pick for cutting out.";

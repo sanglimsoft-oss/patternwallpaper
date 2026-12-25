@@ -2,16 +2,36 @@
 
 Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 패턴 배경화면
 
-**Status:** in development. The app screens are not finished yet.
+Cut out parts of your photos and repeat them into a wallpaper. No account, no ads, no network
+features; everything stays on the device.
+
+## Features
+
+- Pick several photos and cut each one out: automatic, lasso or eraser
+- Grid, brick, half-drop and mirror layouts; size, spacing, rotation and drag to move
+- Several pieces in order, shifted per row or shuffled
+- Solid or gradient background with preset and custom colours
+- PNG at screen size or double resolution, saved to Photos and shareable
+- Recent work is saved automatically and can be reopened
+- English and Korean, light and dark
+
+Automatic cut-out uses the system subject lifting on iOS 17 and later. On Android and older iOS it
+removes an even background, so it works best on plain backdrops; use the lasso otherwise.
+
+## Layout
 
 - `lib/` — the Flutter app
-- `packages/patternwallpaper_core/` — the logic, in pure Dart
+- `packages/patternwallpaper_core/` — layout, lasso, mask and project logic in pure Dart
 
 ## Build
+
+Flutter stable, iOS 15.0 or later.
 
 ```sh
 flutter pub get
 flutter run
+flutter test
+(cd packages/patternwallpaper_core && dart pub get && dart test)
 ```
 
 ## License

@@ -1,6 +1,7 @@
 /// Core logic for repeating photo-cutout wallpapers.
 library;
 
+export 'src/auto_cutout.dart';
 export 'src/background.dart';
 export 'src/geometry.dart';
 export 'src/lasso.dart';

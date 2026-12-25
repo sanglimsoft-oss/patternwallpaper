@@ -1,0 +1,3 @@
+CFBundleDisplayName = "패턴 배경화면";
+NSPhotoLibraryAddUsageDescription = "만든 배경화면을 사진 앱에 저장할 때 씁니다.";
+NSPhotoLibraryUsageDescription = "오려내려고 고른 사진을 여는 데만 씁니다.";

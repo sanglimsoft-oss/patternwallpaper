@@ -6,6 +6,7 @@ Core logic of the SanglimSoft Pattern Wallpaper app, in pure Dart with no depend
 - Several pieces in reading order, shifted per row, or shuffled from a seed
 - Lasso geometry: Douglas-Peucker simplification, inside test, bounding box, self-intersection check
 - Polygon to anti-aliased, optionally feathered alpha mask
+- Simple subject mask for photos with an even background
 - Solid and linear-gradient backgrounds, and the `project.json` model
 
 ```dart

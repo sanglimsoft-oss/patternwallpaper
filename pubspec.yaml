@@ -16,6 +16,10 @@ dependencies:
   url_launcher: ^6.3.0
   patternwallpaper_core:
     path: packages/patternwallpaper_core
+  image_picker: ^1.2.4
+  gal: ^3.0.2
+  share_plus: ^13.3.1
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:
