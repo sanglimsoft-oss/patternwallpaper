@@ -25,6 +25,17 @@ extension ProjectControls on Project {
   /// Gap as a share of the piece size; negative means overlap.
   double get gapFraction => pieces.isEmpty ? 0 : gapX / (_longest * scale);
 
+  /// Moves the pattern to a canvas of another size, keeping the piece size and
+  /// spacing relative to the canvas width.
+  Project resizeCanvas(Size2 next) {
+    if (next.width == canvas.width && next.height == canvas.height) return this;
+    final ratio = next.width / canvas.width;
+    return copyWith(
+      canvas: next,
+      offset: Point2(offset.x * ratio, offset.y * ratio),
+    ).withSizing(sizeFraction, gapFraction);
+  }
+
   Project withSizing(double size, double gap) {
     if (pieces.isEmpty) return this;
     final next = size * canvas.width / _longest;

@@ -95,9 +95,37 @@ class SizePanel extends StatelessWidget {
     final size = project.sizeFraction.clamp(0.08, 0.9);
     final gap = project.gapFraction.clamp(-0.4, 1.0);
     final degrees = project.rotation * 180 / pi;
+    final screen = View.of(context).physicalSize;
+    final canvases = {
+      context.t('This device', '이 기기'): Size2(
+        screen.shortestSide,
+        screen.longestSide,
+      ),
+      context.t('Phone', '휴대폰'): const Size2(1080, 2340),
+      context.t('Tablet', '태블릿'): const Size2(2048, 2732),
+      context.t('Desktop', 'PC'): const Size2(2560, 1440),
+    };
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Text(
+          '${context.t('Wallpaper size', '배경화면 크기')} · '
+          '${project.canvas.width.round()}×${project.canvas.height.round()}',
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final MapEntry(:key, :value) in canvases.entries)
+              ChoiceChip(
+                label: Text(key),
+                selected:
+                    project.canvas.width == value.width &&
+                    project.canvas.height == value.height,
+                onSelected: (_) => edit((p) => p.resizeCanvas(value)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
         _LabeledSlider(
           label: context.t('Size', '크기'),
           value: size,

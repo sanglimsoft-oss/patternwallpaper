@@ -15,6 +15,7 @@ features; everything stays on the device.
 - Grid, brick, half-drop and mirror layouts; size, spacing, rotation and drag to move
 - Several pieces in order, shifted per row or shuffled
 - Solid or gradient background with preset and custom colours
+- Wallpaper size for this device, a phone, a tablet or a desktop
 - PNG at screen size or double resolution, saved to Photos and shareable
 - Recent work is saved automatically and can be reopened
 - English and Korean, light and dark
