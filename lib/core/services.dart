@@ -47,10 +47,14 @@ class PhotoPicker {
 final photoPickerProvider = Provider((ref) => PhotoPicker());
 
 class Exporter {
-  Future<void> saveToPhotos(Uint8List png) => Gal.putImageBytes(
-    png,
-    name: 'pattern_${DateTime.now().millisecondsSinceEpoch}',
-  );
+  Future<void> saveToPhotos(Uint8List png) async {
+    // Android 9 and older need the permission asked before writing.
+    if (!await Gal.hasPermission()) await Gal.requestPermission();
+    await Gal.putImageBytes(
+      png,
+      name: 'pattern_${DateTime.now().millisecondsSinceEpoch}',
+    );
+  }
 
   Future<void> share(Uint8List png, Rect? origin) async {
     final dir = await getTemporaryDirectory();

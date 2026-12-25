@@ -43,44 +43,50 @@ class DonePage extends ConsumerWidget {
                 child: Image.memory(png, cacheWidth: 720),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    [
-                      savedToPhotos
-                          ? context.t(
-                              'Saved to your photos. Set it as wallpaper from there.',
-                              '사진 앱에 저장했습니다. 거기서 배경화면으로 설정하세요.',
-                            )
-                          : context.t(
-                              'Could not save to photos. Check the permission, or share the image instead.',
-                              '사진에 저장하지 못했습니다. 권한을 확인하거나 공유로 내보내세요.',
-                            ),
-                      if (reduced)
-                        context.t(
-                          'Saved smaller because of limited memory.',
-                          '메모리가 부족해 해상도를 낮췄습니다.',
-                        ),
-                      '$width × $height',
-                    ].join('\n'),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  Builder(
-                    builder: (context) => FilledButton.icon(
-                      icon: const Icon(Icons.share),
-                      label: Text(context.t('Share', '공유')),
-                      onPressed: () => _share(context, ref),
+            // Scrolls when large text leaves too little room.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      [
+                        savedToPhotos
+                            ? context.t(
+                                'Saved to your photos. Set it as wallpaper from there.',
+                                '사진 앱에 저장했습니다. 거기서 배경화면으로 설정하세요.',
+                              )
+                            : context.t(
+                                'Could not save to photos. Check the permission, or share the image instead.',
+                                '사진에 저장하지 못했습니다. 권한을 확인하거나 공유로 내보내세요.',
+                              ),
+                        if (reduced)
+                          context.t(
+                            'Saved smaller because of limited memory.',
+                            '메모리가 부족해 해상도를 낮췄습니다.',
+                          ),
+                        '$width × $height',
+                      ].join('\n'),
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(context.t('Keep editing', '계속 편집')),
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    Builder(
+                      builder: (context) => FilledButton.icon(
+                        icon: const Icon(Icons.share),
+                        label: Text(context.t('Share', '공유')),
+                        onPressed: () => _share(context, ref),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(context.t('Keep editing', '계속 편집')),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

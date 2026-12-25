@@ -1,7 +1,7 @@
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:patternwallpaper_core/patternwallpaper_core.dart';
 
@@ -22,10 +22,24 @@ void paintPattern(
   canvas.clipRect(rect);
   canvas.drawRect(rect, backgroundPaint(project.background, size));
   final paint = Paint()..filterQuality = FilterQuality.medium;
-  for (final p in project.layout()) {
-    final piece = project.pieces[p.piece];
-    final image = images[piece.source];
-    if (image == null) continue;
+  // Pieces without a picture take no cell, so they leave no holes.
+  final drawable = project.copyWith(
+    pieces: [
+      for (final p in project.pieces)
+        if (images.containsKey(p.source)) p,
+    ],
+  );
+  List<Placement> placements;
+  try {
+    placements = drawable.layout();
+  } on ArgumentError catch (e) {
+    // Hair-thin pieces or damaged spacing: keep the background, do not crash.
+    debugPrint('No layout: $e');
+    placements = const [];
+  }
+  for (final p in placements) {
+    final piece = drawable.pieces[p.piece];
+    final image = images[piece.source]!;
     canvas.save();
     canvas.translate(p.center.x, p.center.y);
     canvas.rotate(p.rotation);

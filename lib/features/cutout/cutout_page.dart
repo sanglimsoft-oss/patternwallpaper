@@ -93,7 +93,13 @@ class _CutoutPageState extends ConsumerState<CutoutPage> {
     _cut?.dispose();
     _cut = image;
     _outline = outline;
-    _strokes.clear();
+    // Eraser strokes stay, so trying another cut does not lose them.
+  }
+
+  /// Leaves once; Skip, back or a second tap must not pop the page below.
+  void _close([CutResult? result]) {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    Navigator.of(context).pop(result);
   }
 
   Future<void> _auto() async {
@@ -187,9 +193,7 @@ class _CutoutPageState extends ConsumerState<CutoutPage> {
       );
       final png = await encodePng(image);
       image.dispose();
-      if (!mounted) return;
-      Navigator.of(context)
-          .pop(CutResult(png, trimmed.width, trimmed.height, _outline));
+      _close(CutResult(png, trimmed.width, trimmed.height, _outline));
     } catch (_) {
       if (!mounted) return;
       _say(context.t('Could not keep this cut-out.', '오려낸 조각을 만들지 못했습니다.'));
@@ -386,7 +390,7 @@ class _CutoutPageState extends ConsumerState<CutoutPage> {
             Row(
               children: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: _busy ? null : _close,
                   child: Text(context.t('Skip', '건너뛰기')),
                 ),
                 const SizedBox(width: 8),

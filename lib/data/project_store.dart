@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -26,16 +27,27 @@ class ProjectStore {
     final result = <ProjectSummary>[];
     await for (final entry in root.list()) {
       if (entry is! Directory) continue;
-      final json = File('${entry.path}/project.json');
-      if (!await json.exists()) continue;
-      final thumb = File('${entry.path}/thumb.png');
-      result.add(
-        ProjectSummary(
-          entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
-          await json.lastModified(),
-          await thumb.exists() ? await thumb.readAsBytes() : null,
-        ),
-      );
+      try {
+        final json = File('${entry.path}/project.json');
+        if (!await json.exists()) continue;
+        final modified = await json.lastModified();
+        Uint8List? picture;
+        try {
+          final thumb = File('${entry.path}/thumb.png');
+          if (await thumb.exists()) picture = await thumb.readAsBytes();
+        } on FileSystemException {
+          // The work stays listed without its picture.
+        }
+        result.add(
+          ProjectSummary(
+            entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
+            modified,
+            picture,
+          ),
+        );
+      } on FileSystemException {
+        // One unreadable folder must not hide the others.
+      }
     }
     result.sort((a, b) => b.modified.compareTo(a.modified));
     return result;
@@ -57,11 +69,7 @@ class ProjectStore {
 
   Future<void> save(String id, Project project, {Uint8List? thumbnail}) async {
     if (thumbnail != null) await _write(id, 'thumb.png', thumbnail);
-    await _write(
-      id,
-      'project.json',
-      Uint8List.fromList(project.encode().codeUnits),
-    );
+    await _write(id, 'project.json', utf8.encode(project.encode()));
   }
 
   /// Removes cut-outs the saved project no longer refers to.

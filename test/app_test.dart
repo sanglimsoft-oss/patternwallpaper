@@ -218,6 +218,35 @@ void main() {
     await _until(tester, find.textContaining('사진을 고르고'));
   });
 
+  testWidgets('a piece that cannot be read is not thrown away', (tester) async {
+    _screen(tester, const Size(360, 640), 'en');
+    final store = ProjectStore(dir);
+    await tester.runAsync(() async {
+      final good = await store.writePiece('a', await _photo());
+      await store.save(
+        'a',
+        Project(
+          canvas: const Size2(360, 640),
+          pieces: [
+            PatternPiece(source: good, width: 1000, height: 1000),
+            PatternPiece(source: 'piece_gone.png', width: 1000, height: 1000),
+          ],
+          scale: 0.1,
+        ),
+      );
+    });
+    await tester.pumpWidget(_app(dir, _Picker(const []), _Exporter()));
+    await _tap(tester, find.byKey(const Key('project-a')));
+    await _until(tester, find.byIcon(Icons.broken_image_outlined));
+    await _tap(tester, find.text('Mirror'));
+    await _tap(tester, find.byType(BackButton));
+    await _until(tester, find.text('New pattern'));
+    final project = (await tester.runAsync(() => store.load('a')))!;
+    expect(project.type, PatternType.mirror);
+    expect(project.pieces, hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('settings fit a small screen', (tester) async {
     _screen(tester, const Size(360, 640), 'ko');
     await tester.pumpWidget(_app(dir, _Picker(const []), _Exporter()));

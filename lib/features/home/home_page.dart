@@ -107,8 +107,17 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
     );
     if (yes != true) return;
-    await (await ref.read(projectStoreProvider.future)).delete(item.id);
-    ref.invalidate(recentProjectsProvider);
+    try {
+      await (await ref.read(projectStoreProvider.future)).delete(item.id);
+    } catch (e) {
+      debugPrint('$e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.t('Could not delete.', '지우지 못했습니다.'))),
+        );
+      }
+    }
+    if (mounted) ref.invalidate(recentProjectsProvider);
   }
 
   @override
@@ -204,7 +213,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                 fit: StackFit.expand,
                 children: [
                   if (thumbnail != null)
-                    Image.memory(thumbnail, fit: BoxFit.cover)
+                    Image.memory(
+                      thumbnail,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(Icons.wallpaper),
+                    )
                   else
                     const Icon(Icons.wallpaper),
                   Semantics(

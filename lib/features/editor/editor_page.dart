@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +45,27 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   Future<void> _add() async {
     final photos = await pickPhotos(context, ref);
     if (!mounted || photos.isEmpty) return;
-    await cutPhotos(context, photos, (cut) => _editor.putPiece(cut));
+    await cutPhotos(context, photos, _put);
+  }
+
+  Future<void> _put(CutResult cut, {int? index}) async {
+    try {
+      await _editor.putPiece(cut, index: index);
+    } catch (e) {
+      debugPrint('$e');
+      _say(
+        (context) => context.t(
+          'Could not store the cut-out. Check free space.',
+          '조각을 저장하지 못했습니다. 저장 공간을 확인하세요.',
+        ),
+      );
+    }
+  }
+
+  void _say(String Function(BuildContext) text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(text(context))));
   }
 
   Future<void> _pieceMenu(int index, EditorState state) async {
@@ -72,12 +93,22 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     if (!mounted || action == null) return;
     if (action == 'remove') return _editor.removePiece(index);
     final store = await ref.read(projectStoreProvider.future);
-    final bytes = await store.readPiece(widget.id, source);
+    final Uint8List bytes;
+    try {
+      bytes = await store.readPiece(widget.id, source);
+    } catch (e) {
+      debugPrint('$e');
+      _say(
+        (context) =>
+            context.t('This piece cannot be read.', '이 조각은 읽을 수 없습니다.'),
+      );
+      return;
+    }
     if (!mounted) return;
     final cut = await Navigator.of(context).push<CutResult>(
       MaterialPageRoute(builder: (_) => CutoutPage(bytes: bytes)),
     );
-    if (cut != null) await _editor.putPiece(cut, index: index);
+    if (cut != null) await _put(cut, index: index);
   }
 
   Future<void> _save(EditorState state) async {
@@ -157,7 +188,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop || _leaving) return;
+        // Leaving mid-export would free the images being drawn.
+        if (didPop || _leaving || _saving) return;
         _leaving = true;
         final navigator = Navigator.of(context);
         await _editor.flush();
@@ -170,8 +202,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: FilledButton(
-                onPressed:
-                    state == null || _saving || state.project.pieces.isEmpty
+                onPressed: state == null || _saving || state.images.isEmpty
                     ? null
                     : () => _save(state),
                 child: Text(context.t('Save', '저장')),
@@ -263,9 +294,12 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                             color: Theme.of(context).colorScheme.outlineVariant,
                           ),
                         ),
-                        child: RawImage(
-                          image: state.images[project.pieces[i].source],
-                        ),
+                        child:
+                            state.images.containsKey(project.pieces[i].source)
+                            ? RawImage(
+                                image: state.images[project.pieces[i].source],
+                              )
+                            : const Icon(Icons.broken_image_outlined),
                       ),
                     ),
                   ),

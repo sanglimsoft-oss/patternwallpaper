@@ -57,25 +57,29 @@ class Editor extends AsyncNotifier<EditorState> {
 
   @override
   Future<EditorState> build() async {
-    _store = await ref.watch(projectStoreProvider.future);
     ref.onDispose(() {
       _timer?.cancel();
       unawaited(flush().whenComplete(_disposeImages));
     });
-    var project = await _store.load(id);
-    // A cut-out that cannot be read is dropped instead of blocking the project.
-    final readable = <PatternPiece>[];
+    _store = await ref.watch(projectStoreProvider.future);
+    final project = await _store.load(id);
+    // A cut-out that cannot be read now is not drawn, but stays in the project:
+    // dropping it here would delete the file on the next save.
     for (final piece in project.pieces) {
       try {
-        _images[piece.source] = await decodeImage(
+        final image = await decodeImage(
           await _store.readPiece(id, piece.source),
         );
-        readable.add(piece);
+        // The page was closed while loading.
+        if (!ref.mounted) {
+          image.dispose();
+          break;
+        }
+        _images[piece.source] = image;
       } catch (e) {
         debugPrint('Missing piece ${piece.source}: $e');
       }
     }
-    project = project.copyWith(pieces: readable);
     return EditorState(project, Map.unmodifiable(_images));
   }
 
@@ -122,7 +126,7 @@ class Editor extends AsyncNotifier<EditorState> {
     _unsaved = null;
     if (project == null) return _writes;
     final images = {
-      for (final p in project.pieces) p.source: _images[p.source]!,
+      for (final p in project.pieces) p.source: ?_images[p.source],
     };
     return _writes = _writes.then((_) async {
       try {
@@ -144,7 +148,11 @@ class Editor extends AsyncNotifier<EditorState> {
 }
 
 final editorProvider = AsyncNotifierProvider.autoDispose
-    .family<Editor, EditorState, String>(Editor.new);
+    .family<Editor, EditorState, String>(
+      Editor.new,
+      // A damaged file does not get better by reading it again.
+      retry: (_, _) => null,
+    );
 
 /// Saves the PNG of a cut-out and describes it in pattern units.
 Future<PatternPiece> storePiece(
