@@ -41,6 +41,11 @@ class CutoutPage extends ConsumerStatefulWidget {
 class _CutoutPageState extends ConsumerState<CutoutPage> {
   ui.Image? _source;
 
+  /// The system's subject mask of this photo. It does not depend on the
+  /// strength, so it is asked for once; [_lifted] stays true when it has none.
+  Uint8List? _liftedMask;
+  bool _lifted = false;
+
   /// The photo with the current automatic or lasso mask applied.
   ui.Image? _cut;
   CutMode _mode = CutMode.lasso;
@@ -108,9 +113,13 @@ class _CutoutPageState extends ConsumerState<CutoutPage> {
     setState(() => _busy = true);
     try {
       final pixels = await pixelsOf(source);
-      var mask = await ref
-          .read(subjectLifterProvider)
-          .mask(await encodePng(source), w, h);
+      if (!_lifted) {
+        _liftedMask = await ref
+            .read(subjectLifterProvider)
+            .mask(await encodePng(source), w, h);
+        _lifted = true;
+      }
+      var mask = _liftedMask;
       mask ??= await _fallbackMask(
         ref.read(workerProvider),
         pixels,
