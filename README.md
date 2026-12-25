@@ -5,6 +5,10 @@ Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 패턴 배
 Cut out parts of your photos and repeat them into a wallpaper. No account, no ads, no network
 features; everything stays on the device.
 
+| Cut out | Pattern |
+|---|---|
+| <img src="docs/cutout.png" width="240" alt="Cutting a flower out of a photo"> | <img src="docs/editor.png" width="240" alt="Repeating pattern preview with layout controls"> |
+
 ## Features
 
 - Pick several photos and cut each one out: automatic, lasso or eraser
