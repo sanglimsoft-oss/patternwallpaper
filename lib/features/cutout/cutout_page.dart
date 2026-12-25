@@ -127,7 +127,8 @@ class _CutoutPageState extends ConsumerState<CutoutPage> {
           ),
         );
       } else {
-        final image = await imageFromPixels(applyMask(pixels, mask), w, h);
+        final masked = await _applyMask(ref.read(workerProvider), pixels, mask);
+        final image = await imageFromPixels(masked, w, h);
         if (!mounted) return image.dispose();
         _setCut(image, const []);
       }
@@ -447,6 +448,9 @@ Future<Uint8List?> _fallbackMask(
   () => backgroundMask(pixels, width: w, height: h, tolerance: tolerance),
 );
 
+Future<Uint8List> _applyMask(Worker run, Uint8List pixels, Uint8List mask) =>
+    run(() => applyMask(pixels, mask));
+
 Future<Uint8List> _lassoPixels(
   Worker run,
   Uint8List pixels,
@@ -512,11 +516,7 @@ class _CutPainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
     canvas.scale(factor);
     // The full photo stays faintly visible as a guide.
-    canvas.drawImage(
-      source,
-      Offset.zero,
-      Paint()..color = const Color(0x40000000),
-    );
+    canvas.drawImage(source, Offset.zero, Paint()..color = Colors.black26);
     _paintCut(canvas, cut ?? source, strokes);
     if (drawing.length > 1) {
       final path = Path()..moveTo(drawing.first.x, drawing.first.y);
